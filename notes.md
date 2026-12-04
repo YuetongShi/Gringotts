@@ -23,3 +23,9 @@ Unlike Python or JavaScript where single and double quotes work almost the same,
 For the `staff` table, I only wanted specific roles like `'CLERK'`, `'GOBLIN'`, or `'CURSE_BREAKER'`. Instead of relying only on Java code to check user input, I added a `CHECK (...)` constraint right inside the database table.
 
 This acts like a strict goblin guard at the database gate—even if someone bypasses the backend API and tries to insert a random role like `'MUGGLE'` directly into SQL, PostgreSQL automatically blocks it. Putting safety rules directly in the schema keeps the data clean and reliable.
+
+## 💾 Why SQL Doesn't "Reset" Like a Python Script
+
+Coming from Python, I was used to hitting "Run" and having everything start fresh from a blank slate in memory. So when I edited my SQL file and hit "Run" again in Neon, I was surprised to get an `already exists` error!
+
+It was a good hands-on reminder of **data persistence**: unlike Python variables that vanish from RAM when a script finishes, SQL commands permanently write tables and data onto the database disk. To safely re-run my setup script while tweaking the schema during development, I learned to add `DROP TABLE IF EXISTS ... CASCADE;` at the top so I can cleanly rebuild the tables from scratch.
