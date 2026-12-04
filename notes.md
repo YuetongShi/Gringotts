@@ -11,3 +11,15 @@ Just like how real-world payment systems (like Stripe) store money in the smalle
 At first, I set the wizard `name` column to `VARCHAR(100)`, which seemed plenty long for normal names like "Harry Potter". 
 
 Then I realized: what if **Albus Percival Wulfric Brian Dumbledore** opens an account, along with all his titles? Suddenly, 100 characters felt way too risky. I bumped the limit up to `VARCHAR(300)` to prevent truncation errors on long full names. It was a fun reminder to always check edge cases in real-world data instead of assuming every user has a short name!
+
+## 🔤 Single Quotes vs. Double Quotes in PostgreSQL
+
+When creating the `staff` table, I wrote `DEFAULT "CLERK"` using double quotes—and immediately hit a classic PostgreSQL trap! 
+
+Unlike Python or JavaScript where single and double quotes work almost the same, PostgreSQL treats them very differently: **single quotes (`'CLERK'`) are for text values**, while **double quotes (`"CLERK"`) are for column or table names**. Because I used double quotes, PostgreSQL went looking for a column named `CLERK` and threw an error. Switching to single quotes fixed it right away!
+
+## 🛡️ Using `CHECK` Constraints to Stop Bad Data at the Door
+
+For the `staff` table, I only wanted specific roles like `'CLERK'`, `'GOBLIN'`, or `'CURSE_BREAKER'`. Instead of relying only on Java code to check user input, I added a `CHECK (...)` constraint right inside the database table.
+
+This acts like a strict goblin guard at the database gate—even if someone bypasses the backend API and tries to insert a random role like `'MUGGLE'` directly into SQL, PostgreSQL automatically blocks it. Putting safety rules directly in the schema keeps the data clean and reliable.
