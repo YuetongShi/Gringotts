@@ -29,3 +29,9 @@ This acts like a strict goblin guard at the database gate—even if someone bypa
 Coming from Python, I was used to hitting "Run" and having everything start fresh from a blank slate in memory. So when I edited my SQL file and hit "Run" again in Neon, I was surprised to get an `already exists` error!
 
 It was a good hands-on reminder of **data persistence**: unlike Python variables that vanish from RAM when a script finishes, SQL commands permanently write tables and data onto the database disk. To safely re-run my setup script while tweaking the schema during development, I learned to add `DROP TABLE IF EXISTS ... CASCADE;` at the top so I can cleanly rebuild the tables from scratch.
+
+## 💱 Dual-Locking FX Rates & Vaults During Currency Exchange
+
+When converting Muggle money (like `CAD` or `GBP`) into Galleons, locking only the user's vault isn't enough. If a goblin admin updates the exchange rate in `exchange_rates` at the exact millisecond a wizard is exchanging money, the transaction could use a stale rate or cause inconsistent accounting.
+
+To fix this, `exchangeMuggleToGalleon` locks **both** the specific `exchange_rates` row (`SELECT ... FOR UPDATE`) and the target `vaults` row inside the same `@Transactional` block. This guarantees the exchange rate stays frozen until the Galleons are safely credited to the vault.
