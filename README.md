@@ -36,3 +36,49 @@ Gringotts/
     ├── StaffLocker.java
     └── StaffController.java
 ```
+## 🔥 Core Engineering Highlights (Beyond Basic CRUD)
+
+### 1. Zero Floating-Point Errors (`BIGINT` Coin Accounting)
+Real-world payment systems avoid `FLOAT` or `DOUBLE` because binary decimals (e.g., `0.1 + 0.2`) introduce rounding errors. Gringotts tracks exact integer counts using `BIGINT` down to the smallest base unit (**Knuts**, where `1 Galleon = 17 Sickles = 493 Knuts`), ensuring 100% mathematical accuracy across every transaction.
+
+### 2. Deadlock-Free Peer-to-Peer Transfers
+When transferring funds between two vaults concurrently, locking vaults in arbitrary order can cause circular deadlocks. `VaultLocker` enforces **strict ascending lock ordering** (`Math.min(fromId, toId)` locked before `Math.max(fromId, toId)`) using PostgreSQL `SELECT ... FOR UPDATE` inside a `@Transactional` boundary.
+
+### 3. Preventing "Stale Read" Roster Bugs (`StaffLocker`)
+If two managers edit staff shifts simultaneously, reading stale schedules could accidentally leave a day (e.g., Sunday) completely unstaffed. `StaffLocker` acquires a pessimistic row lock across the active roster during updates, forcing concurrent edits to wait until fresh shift data is committed.
+
+### 4. Muggle-to-Wizard FX & Goblin Rounding Rules
+Supports live currency conversion from Muggle currencies (**CAD**, **GBP**) into Galleons via the `exchange_rates` table. Conversions apply `RoundingMode.FLOOR`—ensuring Gringotts never loses money on fractional exchange rates.
+
+### 5. Database-Level Guardrails & PostgreSQL Arrays
+* **Schema Constraints:** Uses `CHECK` constraints directly in PostgreSQL to reject invalid staff roles or species at the database gate.
+* **Native Array Storage:** Utilizes PostgreSQL's `TEXT[]` array type (`work_days`) and `string_to_array()` / `ANY()` functions to manage weekly employee schedules without extra join tables.
+* **Analytical SQL:** Powers the Wizard Wealth Leaderboard using `LEFT JOIN`, currency normalization, and the `RANK()` window function.
+
+---
+
+## 🚀 REST API Endpoints
+
+### 💰 Vault & Core Banking (`/vault`)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/vault/leaderboard` | Ranks wizards by total net worth in Galleons using `RANK()` window function |
+| `GET` | `/vault/open` | Atomically creates a new wizard profile and opens an initial vault |
+| `GET` | `/vault/deposit` | Deposits Galleons, Sickles, or Knuts with row locking and audit logging |
+| `GET` | `/vault/withdraw` | Withdraws funds with overdraft protection (`FOR UPDATE`) |
+| `GET` | `/vault/transfer` | Deadlock-safe transfer between two vaults + immutable ledger entry |
+| `GET` | `/vault/fx` | Exchanges Muggle currency (`CAD` / `GBP`) into Galleons at live rates |
+
+### 👺 Goblin Staff & Scheduling (`/staff`)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/staff/all` | Fetches all Gringotts employees and their weekly work schedules |
+| `GET` | `/staff/hire` | Onboards a new staff member with a PostgreSQL `TEXT[]` shift array |
+| `GET` | `/staff/schedule` | Updates shifts atomically under pessimistic locking (`StaffLocker`) |
+| `GET` | `/staff/fire` | Removes a staff record by `work_id` |
+
+---
+
+## 📸 Database & Execution Previews
+
+**Under Construction** 🏗️
