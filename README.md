@@ -24,6 +24,7 @@ Gringotts/
 ├── README.md                 # Project overview, API endpoints & architecture highlights
 ├── NOTES.md                  # Engineering notes & SQL pitfalls log
 ├── index.html                # Static parchment-themed UI preview (GitHub Pages ready)
+├── gringotts.js              # Simulator for Clients
 ├── database/
 │   └── schema.sql            # PostgreSQL DDL, CHECK constraints, and seed data
 ├── vault/                    # Core banking: accounts, deposits, transfers, FX & leaderboard
@@ -77,9 +78,3 @@ Supports live currency conversion from Muggle currencies (**CAD**, **GBP**) into
 | `GET` | `/staff/hire` | Onboards a new staff member with a PostgreSQL `TEXT[]` shift array |
 | `GET` | `/staff/schedule` | Updates shifts atomically under pessimistic locking (`StaffLocker`) |
 | `GET` | `/staff/fire` | Removes a staff record by `work_id` |
-
----
-
-## 📸 Database & Execution Previews
-
-**Under Construction** 🏗️
