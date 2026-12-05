@@ -1,4 +1,4 @@
-# 🏦 Gringotts Wizarding Bank — Core Banking & Ledger System
+# 🏦 Gringotts Wizarding Bank — Core Banking System
 
 A backend-focused financial ledger and staff management system inspired by Gringotts Wizarding Bank, built with **Java 21 and PostgreSQL (Neon)**. 
 
