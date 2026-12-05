@@ -1,4 +1,4 @@
-// Seed state matching Neon PostgreSQL schema
+// Client-side seed state mirroring the PostgreSQL schema
 let wizards = [
     { wizardId: 1, name: "Harry Potter", house: "Gryffindor" },
     { wizardId: 2, name: "Draco Malfoy", house: "Slytherin" },
@@ -21,13 +21,10 @@ let staff = [
 
 const fxRates = { CAD: 9.25, GBP: 5.00 };
 
-function logSQL(msg, type = "normal") {
-    const feed = document.getElementById("log-feed");
-    const entry = document.createElement("div");
-    entry.className = `log-entry ${type}`;
-    const time = new Date().toLocaleTimeString();
-    entry.textContent = `[${time}] ${msg}`;
-    feed.prepend(entry);
+function showStatus(message, isError = false) {
+    const banner = document.getElementById("status-banner");
+    banner.className = isError ? "status-toast error" : "status-toast";
+    banner.innerHTML = `<span>${isError ? "❌" : "✅"} ${message}</span>`;
 }
 
 function switchTab(tabId, btn) {
@@ -74,8 +71,10 @@ function renderLeaderboard() {
 }
 
 function populateDropdowns() {
+    const currentInspect = document.getElementById("inspect-wizard-select").value;
     const wizOptions = wizards.map(w => `<option value="${w.wizardId}">#${w.wizardId} — ${w.name} (${w.house})</option>`).join("");
     document.getElementById("inspect-wizard-select").innerHTML = wizOptions;
+    if (currentInspect) document.getElementById("inspect-wizard-select").value = currentInspect;
     document.getElementById("existing-wizard-select").innerHTML = wizOptions;
 
     const vaultOptions = vaults.map(v => {
@@ -129,7 +128,7 @@ function openVaultAction() {
     const galleons = parseInt(document.getElementById("new-vault-galleons").value) || 0;
 
     if (!vaultId || vaults.some(v => v.vaultId === vaultId)) {
-        logSQL(`ERROR: Vault #${vaultId} already exists or is invalid! Transaction rolled back.`, "error");
+        showStatus(`Vault #${vaultId} already exists or is invalid.`, true);
         return;
     }
 
@@ -140,21 +139,20 @@ function openVaultAction() {
         ownerName = document.getElementById("new-wizard-name").value.trim();
         const house = document.getElementById("new-wizard-house").value;
         if (!ownerName) {
-            logSQL("ERROR: Wizard name cannot be empty!", "error");
+            showStatus("Wizard name cannot be empty.", true);
             return;
         }
         targetWizardId = wizards.length + 1;
         wizards.push({ wizardId: targetWizardId, name: ownerName, house });
-        logSQL(`BEGIN; INSERT INTO wizards (name, house) VALUES ('${ownerName}', '${house}') -> wizard_id=${targetWizardId}`, "lock");
     } else {
         targetWizardId = parseInt(document.getElementById("existing-wizard-select").value);
         ownerName = wizards.find(w => w.wizardId === targetWizardId).name;
     }
 
     vaults.push({ vaultId, wizardId: targetWizardId, security, galleons, sickles: 0, knuts: 0 });
-    logSQL(`INSERT INTO vaults VALUES (${vaultId}, ${targetWizardId}, '${security}', ${galleons}, 0, 0); COMMIT;`, "lock");
     document.getElementById("new-vault-id").value = vaultId + 1;
     refreshAll();
+    showStatus(`Successfully opened Vault #${vaultId} (${security}) for ${ownerName} with ${galleons.toLocaleString()} Galleons.`);
 }
 
 function executeTransfer() {
@@ -164,16 +162,14 @@ function executeTransfer() {
     const amount = parseInt(document.getElementById("tx-amount").value);
 
     if (fromId === toId) {
-        logSQL("ERROR: Cannot transfer to the same vault!", "error");
+        showStatus("Cannot transfer funds to the exact same vault.", true);
         return;
     }
     if (!amount || amount <= 0) {
-        logSQL("ERROR: Transfer amount must be positive!", "error");
+        showStatus("Transfer amount must be greater than zero.", true);
         return;
     }
 
-    const firstLock = Math.min(fromId, toId);
-    const secondLock = Math.max(fromId, toId);
     const fromVault = vaults.find(v => v.vaultId === fromId);
     const toVault = vaults.find(v => v.vaultId === toId);
 
@@ -181,15 +177,15 @@ function executeTransfer() {
     const field = fieldMap[currency];
 
     if (fromVault[field] < amount) {
-        logSQL(`ROLLBACK: Goblin Alert! Vault #${fromId} only has ${fromVault[field]} ${currency}. Overdraft blocked.`, "error");
+        showStatus(`Insufficient funds: Vault #${fromId} only has ${fromVault[field].toLocaleString()} ${currency}.`, true);
         return;
     }
 
     fromVault[field] -= amount;
     toVault[field] += amount;
 
-    logSQL(`BEGIN; SELECT ... FROM vaults WHERE vault_id IN (${firstLock}, ${secondLock}) ORDER BY vault_id ASC FOR UPDATE; -> Transferred ${amount} ${currency} (#${fromId} -> #${toId}); COMMIT;`, "lock");
     refreshAll();
+    showStatus(`Transferred ${amount.toLocaleString()} ${currency} from Vault #${fromId} to Vault #${toId}.`);
 }
 
 function executeFX() {
@@ -200,15 +196,15 @@ function executeFX() {
 
     const galleonsCredited = Math.floor(muggleAmount / rate);
     if (galleonsCredited <= 0) {
-        logSQL(`ERROR: ${muggleAmount} ${curr} is less than 1 Galleon (Rate: ${rate}).`, "error");
+        showStatus(`${muggleAmount} ${curr} is not enough to purchase 1 Galleon (Rate: 1 G = ${rate} ${curr}).`, true);
         return;
     }
 
     const vault = vaults.find(v => v.vaultId === vaultId);
     vault.galleons += galleonsCredited;
 
-    logSQL(`BEGIN; SELECT rate FROM exchange_rates WHERE to_currency='${curr}' FOR UPDATE; SELECT * FROM vaults WHERE vault_id=${vaultId} FOR UPDATE; -> Credited +${galleonsCredited} Galleons (FLOOR(${muggleAmount}/${rate})); COMMIT;`, "lock");
     refreshAll();
+    showStatus(`Converted ${muggleAmount.toFixed(2)} ${curr} at 1 G = ${rate} ${curr} -> Credited ${galleonsCredited.toLocaleString()} Galleons to Vault #${vaultId}.`);
 }
 
 function renderStaff() {
@@ -218,7 +214,7 @@ function renderStaff() {
             <td><strong>${s.name}</strong></td>
             <td>${s.occupation}</td>
             <td>${s.breed}</td>
-            <td><code>ARRAY[${s.workDays.map(d => `'${d}'`).join(", ")}]</code></td>
+            <td>${s.workDays.join(", ")}</td>
             <td><button class="action-btn danger-btn" onclick="fireStaff(${s.workId})">Fire</button></td>
         </tr>
     `).join("");
@@ -229,33 +225,36 @@ function updateShiftAction() {
     const raw = document.getElementById("shift-days-input").value;
     const days = raw.split(",").map(d => d.trim()).filter(Boolean);
     const member = staff.find(s => s.workId === workId);
-    if (!member || days.length === 0) return;
+    if (!member || days.length === 0) {
+        showStatus("Please enter at least one valid workday.", true);
+        return;
+    }
 
     member.workDays = days;
-    logSQL(`BEGIN; SELECT * FROM staff FOR UPDATE; UPDATE staff SET work_days = string_to_array('${days.join(",")}', ',') WHERE work_id = ${workId}; COMMIT;`, "lock");
     refreshAll();
+    showStatus(`Updated weekly schedule for ${member.name} (#${workId}) to: ${days.join(", ")}.`);
 }
 
 function hireStaffAction() {
     const name = document.getElementById("hire-name").value.trim();
     const role = document.getElementById("hire-role").value;
     if (!name) {
-        logSQL("ERROR: Staff name is required!", "error");
+        showStatus("Please enter a name for the new hire.", true);
         return;
     }
     const newId = staff.length ? Math.max(...staff.map(s => s.workId)) + 1 : 1;
     staff.push({ workId: newId, name, occupation: role, breed: "GOBLIN", workDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] });
-    logSQL(`INSERT INTO staff (name, occupation, breed) VALUES ('${name}', '${role}', 'GOBLIN'); COMMIT;`, "lock");
     document.getElementById("hire-name").value = "";
     refreshAll();
+    showStatus(`Hired ${name} as ${role} (Default Monday–Friday schedule).`);
 }
 
 function fireStaff(workId) {
+    const target = staff.find(s => s.workId === workId);
     staff = staff.filter(s => s.workId !== workId);
-    logSQL(`DELETE FROM staff WHERE work_id = ${workId}; COMMIT;`, "lock");
     refreshAll();
+    showStatus(`Removed ${target ? target.name : "staff #" + workId} from active duty.`);
 }
 
-// Initial boot
-logSQL("Connected to Gringotts Core Ledger Simulator. All constraints and locks active.");
+// Initial render
 refreshAll();
