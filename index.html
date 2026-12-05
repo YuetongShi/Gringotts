@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gringotts Wizarding Bank — Core Ledger Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment-bg: #f3e7c9;
+            --parchment-card: #faf2de;
+            --parchment-dark: #e4d1a7;
+            --ink-primary: #2b1d0e;
+            --ink-muted: #5c4328;
+            --gold-accent: #b8860b;
+            --gold-bright: #d4af37;
+            --crimson-seal: #7a1c1c;
+            --emerald-goblin: #1e4d2b;
+            --border-ink: #8c6d46;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #1c140d;
+            background-image: radial-gradient(circle at top, #2e2014 0%, #140e09 100%);
+            color: var(--ink-primary);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 18px;
+            line-height: 1.5;
+            padding: 24px 16px;
+        }
+
+        .parchment-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            background-color: var(--parchment-bg);
+            background-image:
+                    radial-gradient(rgba(139, 105, 58, 0.12) 1px, transparent 0),
+                    linear-gradient(to bottom, rgba(255, 250, 235, 0.4), rgba(212, 187, 138, 0.35));
+            background-size: 24px 24px, 100% 100%;
+            border: 3px solid var(--border-ink);
+            border-radius: 6px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 0 60px rgba(139, 105, 58, 0.25);
+            padding: 36px;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px double var(--border-ink);
+            padding-bottom: 20px;
+            margin-bottom: 28px;
+        }
+
+        .crest {
+            font-size: 2.4rem;
+            margin-bottom: 4px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 2.3rem;
+            letter-spacing: 2px;
+            color: var(--ink-primary);
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-style: italic;
+            color: var(--ink-muted);
+            font-size: 1.1rem;
+            margin-top: 4px;
+        }
+
+        .badge-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .tech-badge {
+            background: var(--parchment-dark);
+            border: 1px solid var(--border-ink);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.78rem;
+            color: var(--ink-primary);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--border-ink);
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 10px 20px;
+            background: var(--parchment-card);
+            border: 1.5px solid var(--border-ink);
+            color: var(--ink-primary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background: var(--parchment-dark);
+        }
+
+        .tab-btn.active {
+            background: var(--crimson-seal);
+            color: #fdf6e3;
+            border-color: #4a0e0e;
+            box-shadow: 0 3px 8px rgba(122, 28, 28, 0.35);
+        }
+
+        .tab-section {
+            display: none;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 820px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--parchment-card);
+            border: 1.5px solid var(--border-ink);
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 2px 3px 10px rgba(43, 29, 14, 0.08);
+        }
+
+        .card h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            border-bottom: 1px solid var(--border-ink);
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+            color: var(--crimson-seal);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 0.98rem;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(140, 109, 70, 0.4);
+        }
+
+        th {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            background: var(--parchment-dark);
+            color: var(--ink-primary);
+        }
+
+        tr:hover {
+            background: rgba(212, 175, 55, 0.12);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+            color: var(--ink-muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            font-family: 'Crimson Text', serif;
+            font-size: 1rem;
+            background: #fffdf7;
+            border: 1.5px solid var(--border-ink);
+            border-radius: 4px;
+            color: var(--ink-primary);
+        }
+
+        .inline-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button.action-btn {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            background: var(--emerald-goblin);
+            color: #fdf6e3;
+            border: 1.5px solid #102e19;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 6px;
+            font-size: 0.92rem;
+            transition: background 0.2s;
+        }
+
+        button.action-btn:hover {
+            background: #276338;
+        }
+
+        button.danger-btn {
+            background: var(--crimson-seal);
+            border-color: #4a0e0e;
+            padding: 5px 10px;
+            width: auto;
+            font-size: 0.8rem;
+        }
+
+        .audit-console {
+            margin-top: 24px;
+            background: #1e1812;
+            color: #e6d5b8;
+            border: 2px solid var(--border-ink);
+            border-radius: 5px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.84rem;
+        }
+
+        .audit-console h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold-bright);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #4a3b2c;
+            padding-bottom: 6px;
+        }
+
+        #log-feed {
+            max-height: 190px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .log-entry {
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border-left: 3px solid var(--gold-bright);
+        }
+
+        .log-entry.lock {
+            border-left-color: #4ade80;
+        }
+
+        .log-entry.error {
+            border-left-color: #f87171;
+            color: #fca5a5;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: var(--parchment-dark);
+            border: 1px solid var(--border-ink);
+        }
+
+        .pill.dragon {
+            background: #7a1c1c;
+            color: #fff;
+        }
+
+        .summary-box {
+            background: var(--parchment-dark);
+            border: 1.5px dashed var(--border-ink);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="parchment-container">
+    <header>
+        <div class="crest">🐉 ⚖️ 🪙</div>
+        <h1>Gringotts Wizarding Bank</h1>
+        <p class="subtitle">"Fortius Quo Fidelius" — Interactive Core Banking &amp; Concurrency Simulator</p>
+        <div class="badge-bar">
+            <span class="tech-badge">Java 21 + Spring Boot 4</span>
+            <span class="tech-badge">PostgreSQL (Neon)</span>
+            <span class="tech-badge">BIGINT Coin Ledger</span>
+            <span class="tech-badge">SELECT ... FOR UPDATE</span>
+            <span class="tech-badge">TEXT[] Shift Arrays</span>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('leaderboard-tab', this)">🏆 Wealth Leaderboard</button>
+        <button class="tab-btn" onclick="switchTab('vaults-tab', this)">🔐 Multi-Vault &amp; Open Account</button>
+        <button class="tab-btn" onclick="switchTab('tx-tab', this)">💸 Transfer &amp; Muggle FX</button>
+        <button class="tab-btn" onclick="switchTab('staff-tab', this)">👺 Goblin HR &amp; Shift Locks</button>
+    </div>
+
+    <!-- TAB 1: WEALTH LEADERBOARD -->
+    <section id="leaderboard-tab" class="tab-section active">
+        <div class="card">
+            <h2>🏆 Wizarding Wealth Leaderboard (Window Function RANK())</h2>
+            <p style="font-size: 0.95rem; color: var(--ink-muted); margin-bottom: 10px;">
+                Aggregates all vaults per wizard using <code>LEFT JOIN</code> and converts balances into base Galleons (<code>1 Galleon = 17 Sickles = 493 Knuts</code>).
+            </p>
+            <table>
+                <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Wizard Name</th>
+                    <th>House</th>
+                    <th>Vaults Owned</th>
+                    <th>Galleons</th>
+                    <th>Sickles</th>
+                    <th>Knuts</th>
+                    <th>Total Net Worth (G)</th>
+                </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TAB 2: MULTI-VAULT & OPEN ACCOUNT -->
+    <section id="vaults-tab" class="tab-section">
+        <div class="grid-2">
+            <div class="card">
+                <h2>🔍 Inspect Wizard Portfolio (1-to-Many Vaults)</h2>
+                <div class="form-group">
+                    <label>Select Wizard Account Holder</label>
+                    <select id="inspect-wizard-select" onchange="renderWizardPortfolio()"></select>
+                </div>
+                <div id="wizard-total-summary" class="summary-box"></div>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Vault #</th>
+                        <th>Security</th>
+                        <th>Galleons</th>
+                        <th>Sickles</th>
+                        <th>Knuts</th>
+                    </tr>
+                    </thead>
+                    <tbody id="wizard-vaults-body"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>🗝️ Open New or Additional Vault</h2>
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <select id="open-mode" onchange="toggleOpenMode()">
+                        <option value="existing">Open Additional Vault for Existing Wizard</option>
+                        <option value="new">Register Brand-New Wizard + Initial Vault</option>
+                    </select>
+                </div>
+                <div id="existing-wizard-group" class="form-group">
+                    <label>Existing Wizard</label>
+                    <select id="existing-wizard-select"></select>
+                </div>
+                <div id="new-wizard-group" style="display:none;">
+                    <div class="inline-inputs form-group">
+                        <div>
+                            <label>Wizard Full Name (VARCHAR 300)</label>
+                            <input type="text" id="new-wizard-name" placeholder="e.g. Luna Lovegood">
+                        </div>
+                        <div>
+                            <label>Hogwarts House</label>
+                            <select id="new-wizard-house">
+                                <option value="Gryffindor">Gryffindor</option>
+                                <option value="Slytherin">Slytherin</option>
+                                <option value="Ravenclaw" selected>Ravenclaw</option>
+                                <option value="Hufflepuff">Hufflepuff</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="inline-inputs form-group">
+                    <div>
+                        <label>New Vault ID (#)</label>
+                        <input type="number" id="new-vault-id" value="999">
+                    </div>
+                    <div>
+                        <label>Security Tier</label>
+                        <select id="new-vault-security">
+                            <option value="STANDARD">STANDARD</option>
+                            <option value="DRAGON_GUARDED">DRAGON_GUARDED 🐉</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Initial Deposit (Galleons)</label>
+                    <input type="number" id="new-vault-galleons" value="1000" min="0">
+                </div>
+                <button class="action-btn" onclick="openVaultAction()">Execute Atomic Account Opening</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: TRANSFERS & MUGGLE FX -->
+    <section id="tx-tab" class="tab-section">
+        <div class="grid-2">
+            <div class="card">
+                <h2>💸 Deadlock-Free Vault Transfer</h2>
+                <div class="inline-inputs form-group">
+                    <div>
+                        <label>From Vault #</label>
+                        <select id="tx-from-vault"></select>
+                    </div>
+                    <div>
+                        <label>To Vault #</label>
+                        <select id="tx-to-vault"></select>
+                    </div>
+                </div>
+                <div class="inline-inputs form-group">
+                    <div>
+                        <label>Currency Unit</label>
+                        <select id="tx-currency">
+                            <option value="GALLEON">Galleons</option>
+                            <option value="SICKLE">Sickles</option>
+                            <option value="KNUT">Knuts</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Amount (Integer)</label>
+                        <input type="number" id="tx-amount" value="500" min="1">
+                    </div>
+                </div>
+                <button class="action-btn" onclick="executeTransfer()">Lock Ascending IDs &amp; Transfer</button>
+            </div>
+
+            <div class="card">
+                <h2>💱 Muggle FX Desk (Dual-Lock Rate + Vault)</h2>
+                <div class="form-group">
+                    <label>Target Vault #</label>
+                    <select id="fx-vault"></select>
+                </div>
+                <div class="inline-inputs form-group">
+                    <div>
+                        <label>Muggle Currency</label>
+                        <select id="fx-currency">
+                            <option value="CAD">CAD (1 Galleon = 9.25 CAD)</option>
+                            <option value="GBP">GBP (1 Galleon = 5.00 GBP)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Muggle Amount</label>
+                        <input type="number" id="fx-amount" value="925" min="1" step="0.01">
+                    </div>
+                </div>
+                <p style="font-size: 0.88rem; color: var(--ink-muted); margin-bottom: 8px;">
+                    * Applies <code>RoundingMode.FLOOR</code> (Goblin rule: fractional Galleons are kept by the bank).
+                </p>
+                <button class="action-btn" onclick="executeFX()">Lock Rate &amp; Vault -&gt; Exchange</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: GOBLIN HR & SHIFT LOCKS -->
+    <section id="staff-tab" class="tab-section">
+        <div class="grid-2">
+            <div class="card">
+                <h2>👺 Active Staff Roster (PostgreSQL <code>TEXT[]</code>)</h2>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Breed</th>
+                        <th>Work Days</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="staff-body"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>🔒 Atomic Shift Update (<code>StaffLocker</code>)</h2>
+                <div class="form-group">
+                    <label>Select Staff Member</label>
+                    <select id="shift-staff-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>New Weekly Schedule (Comma-Separated)</label>
+                    <input type="text" id="shift-days-input" value="Monday,Wednesday,Friday,Sunday">
+                </div>
+                <button class="action-btn" onclick="updateShiftAction()">Lock Roster &amp; Update Shifts</button>
+
+                <hr style="margin: 18px 0; border: 0; border-top: 1px dashed var(--border-ink);">
+
+                <h2>➕ Hire New Staff</h2>
+                <div class="inline-inputs form-group">
+                    <div>
+                        <label>Name</label>
+                        <input type="text" id="hire-name" placeholder="e.g. Fleur Delacour">
+                    </div>
+                    <div>
+                        <label>Role (CHECK Constraint)</label>
+                        <select id="hire-role">
+                            <option value="CLERK">CLERK</option>
+                            <option value="CURSE_BREAKER">CURSE_BREAKER</option>
+                            <option value="GUARD">GUARD</option>
+                            <option value="JANITOR">JANITOR</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="action-btn" onclick="hireStaffAction()">Onboard Employee</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE SQL & CONCURRENCY AUDIT CONSOLE -->
+    <div class="audit-console">
+        <h3>📜 Live PostgreSQL Transaction &amp; Pessimistic Lock Audit Log</h3>
+        <div id="log-feed"></div>
+    </div>
+</div>
+
+<script>
+    // Seed state matching Neon PostgreSQL schema
+    let wizards = [
+        { wizardId: 1, name: "Harry Potter", house: "Gryffindor" },
+        { wizardId: 2, name: "Draco Malfoy", house: "Slytherin" },
+        { wizardId: 3, name: "Hermione Granger", house: "Gryffindor" },
+        { wizardId: 4, name: "Bellatrix Lestrange", house: "Slytherin" }
+    ];
+
+    let vaults = [
+        { vaultId: 687, wizardId: 1, security: "STANDARD", galleons: 50625, sickles: 340, knuts: 120 },
+        { vaultId: 101, wizardId: 2, security: "DRAGON_GUARDED", galleons: 250000, sickles: 1000, knuts: 500 },
+        { vaultId: 314, wizardId: 3, security: "STANDARD", galleons: 1200, sickles: 85, knuts: 40 },
+        { vaultId: 711, wizardId: 4, security: "DRAGON_GUARDED", galleons: 180000, sickles: 0, knuts: 0 }
+    ];
+
+    let staff = [
+        { workId: 1, name: "Griphook", occupation: "CLERK", breed: "GOBLIN", workDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
+        { workId: 2, name: "Bill Weasley", occupation: "CURSE_BREAKER", breed: "HUMAN", workDays: ["Monday", "Wednesday", "Friday"] },
+        { workId: 3, name: "Bogrod", occupation: "GUARD", breed: "GOBLIN", workDays: ["Saturday", "Sunday"] }
+    ];
+
+    const fxRates = { CAD: 9.25, GBP: 5.00 };
+
+    function logSQL(msg, type = "normal") {
+        const feed = document.getElementById("log-feed");
+        const entry = document.createElement("div");
+        entry.className = `log-entry ${type}`;
+        const time = new Date().toLocaleTimeString();
+        entry.textContent = `[${time}] ${msg}`;
+        feed.prepend(entry);
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById(tabId).classList.add("active");
+        btn.classList.add("active");
+    }
+
+    function calcNetWorthGalleons(g, s, k) {
+        return (g + s / 17.0 + k / 493.0).toFixed(2);
+    }
+
+    function refreshAll() {
+        renderLeaderboard();
+        populateDropdowns();
+        renderWizardPortfolio();
+        renderStaff();
+    }
+
+    function renderLeaderboard() {
+        const tbody = document.getElementById("leaderboard-body");
+        const ranked = wizards.map(w => {
+            const owned = vaults.filter(v => v.wizardId === w.wizardId);
+            const totalG = owned.reduce((sum, v) => sum + v.galleons, 0);
+            const totalS = owned.reduce((sum, v) => sum + v.sickles, 0);
+            const totalK = owned.reduce((sum, v) => sum + v.knuts, 0);
+            const netWorth = parseFloat(calcNetWorthGalleons(totalG, totalS, totalK));
+            return { ...w, vaultCount: owned.length, totalG, totalS, totalK, netWorth };
+        }).sort((a, b) => b.netWorth - a.netWorth);
+
+        tbody.innerHTML = ranked.map((r, idx) => `
+            <tr>
+                <td><strong>#${idx + 1}</strong></td>
+                <td><strong>${r.name}</strong></td>
+                <td>${r.house}</td>
+                <td><span class="pill">${r.vaultCount} vault(s)</span></td>
+                <td>${r.totalG.toLocaleString()}</td>
+                <td>${r.totalS.toLocaleString()}</td>
+                <td>${r.totalK.toLocaleString()}</td>
+                <td><strong>${r.netWorth.toLocaleString()} G</strong></td>
+            </tr>
+        `).join("");
+    }
+
+    function populateDropdowns() {
+        const wizOptions = wizards.map(w => `<option value="${w.wizardId}">#${w.wizardId} — ${w.name} (${w.house})</option>`).join("");
+        document.getElementById("inspect-wizard-select").innerHTML = wizOptions;
+        document.getElementById("existing-wizard-select").innerHTML = wizOptions;
+
+        const vaultOptions = vaults.map(v => {
+            const owner = wizards.find(w => w.wizardId === v.wizardId)?.name || "Unknown";
+            return `<option value="${v.vaultId}">Vault #${v.vaultId} (${owner} — ${v.galleons.toLocaleString()} G)</option>`;
+        }).join("");
+        document.getElementById("tx-from-vault").innerHTML = vaultOptions;
+        document.getElementById("tx-to-vault").innerHTML = vaultOptions;
+        if (vaults.length > 1) document.getElementById("tx-to-vault").selectedIndex = 1;
+        document.getElementById("fx-vault").innerHTML = vaultOptions;
+
+        document.getElementById("shift-staff-select").innerHTML = staff.map(s =>
+            `<option value="${s.workId}">#${s.workId} — ${s.name} (${s.occupation})</option>`
+        ).join("");
+    }
+
+    function renderWizardPortfolio() {
+        const wizardId = parseInt(document.getElementById("inspect-wizard-select").value);
+        const wiz = wizards.find(w => w.wizardId === wizardId);
+        const owned = vaults.filter(v => v.wizardId === wizardId);
+
+        const totalG = owned.reduce((s, v) => s + v.galleons, 0);
+        const totalS = owned.reduce((s, v) => s + v.sickles, 0);
+        const totalK = owned.reduce((s, v) => s + v.knuts, 0);
+
+        document.getElementById("wizard-total-summary").innerHTML =
+            `Combined Balance for <strong>${wiz.name}</strong> (${owned.length} vault(s)): ` +
+            `<span style="color:var(--crimson-seal)">${totalG.toLocaleString()} Galleons, ${totalS} Sickles, ${totalK} Knuts</span>`;
+
+        document.getElementById("wizard-vaults-body").innerHTML = owned.map(v => `
+            <tr>
+                <td><strong>#${v.vaultId}</strong></td>
+                <td><span class="pill ${v.security === 'DRAGON_GUARDED' ? 'dragon' : ''}">${v.security}</span></td>
+                <td>${v.galleons.toLocaleString()}</td>
+                <td>${v.sickles}</td>
+                <td>${v.knuts}</td>
+            </tr>
+        `).join("");
+    }
+
+    function toggleOpenMode() {
+        const mode = document.getElementById("open-mode").value;
+        document.getElementById("existing-wizard-group").style.display = mode === "existing" ? "block" : "none";
+        document.getElementById("new-wizard-group").style.display = mode === "new" ? "block" : "none";
+    }
+
+    function openVaultAction() {
+        const mode = document.getElementById("open-mode").value;
+        const vaultId = parseInt(document.getElementById("new-vault-id").value);
+        const security = document.getElementById("new-vault-security").value;
+        const galleons = parseInt(document.getElementById("new-vault-galleons").value) || 0;
+
+        if (!vaultId || vaults.some(v => v.vaultId === vaultId)) {
+            logSQL(`ERROR: Vault #${vaultId} already exists or is invalid! Transaction rolled back.`, "error");
+            return;
+        }
+
+        let targetWizardId;
+        let ownerName;
+
+        if (mode === "new") {
+            ownerName = document.getElementById("new-wizard-name").value.trim();
+            const house = document.getElementById("new-wizard-house").value;
+            if (!ownerName) {
+                logSQL("ERROR: Wizard name cannot be empty!", "error");
+                return;
+            }
+            targetWizardId = wizards.length + 1;
+            wizards.push({ wizardId: targetWizardId, name: ownerName, house });
+            logSQL(`BEGIN; INSERT INTO wizards (name, house) VALUES ('${ownerName}', '${house}') -> wizard_id=${targetWizardId}`, "lock");
+        } else {
+            targetWizardId = parseInt(document.getElementById("existing-wizard-select").value);
+            ownerName = wizards.find(w => w.wizardId === targetWizardId).name;
+        }
+
+        vaults.push({ vaultId, wizardId: targetWizardId, security, galleons, sickles: 0, knuts: 0 });
+        logSQL(`INSERT INTO vaults VALUES (${vaultId}, ${targetWizardId}, '${security}', ${galleons}, 0, 0); COMMIT;`, "lock");
+        document.getElementById("new-vault-id").value = vaultId + 1;
+        refreshAll();
+    }
+
+    function executeTransfer() {
+        const fromId = parseInt(document.getElementById("tx-from-vault").value);
+        const toId = parseInt(document.getElementById("tx-to-vault").value);
+        const currency = document.getElementById("tx-currency").value;
+        const amount = parseInt(document.getElementById("tx-amount").value);
+
+        if (fromId === toId) {
+            logSQL("ERROR: Cannot transfer to the same vault!", "error");
+            return;
+        }
+        if (!amount || amount <= 0) {
+            logSQL("ERROR: Transfer amount must be positive!", "error");
+            return;
+        }
+
+        const firstLock = Math.min(fromId, toId);
+        const secondLock = Math.max(fromId, toId);
+        const fromVault = vaults.find(v => v.vaultId === fromId);
+        const toVault = vaults.find(v => v.vaultId === toId);
+
+        const fieldMap = { GALLEON: "galleons", SICKLE: "sickles", KNUT: "knuts" };
+        const field = fieldMap[currency];
+
+        if (fromVault[field] < amount) {
+            logSQL(`ROLLBACK: Goblin Alert! Vault #${fromId} only has ${fromVault[field]} ${currency}. Overdraft blocked.`, "error");
+            return;
+        }
+
+        fromVault[field] -= amount;
+        toVault[field] += amount;
+
+        logSQL(`BEGIN; SELECT ... FROM vaults WHERE vault_id IN (${firstLock}, ${secondLock}) ORDER BY vault_id ASC FOR UPDATE; -> Transferred ${amount} ${currency} (#${fromId} -> #${toId}); COMMIT;`, "lock");
+        refreshAll();
+    }
+
+    function executeFX() {
+        const vaultId = parseInt(document.getElementById("fx-vault").value);
+        const curr = document.getElementById("fx-currency").value;
+        const muggleAmount = parseFloat(document.getElementById("fx-amount").value);
+        const rate = fxRates[curr];
+
+        const galleonsCredited = Math.floor(muggleAmount / rate);
+        if (galleonsCredited <= 0) {
+            logSQL(`ERROR: ${muggleAmount} ${curr} is less than 1 Galleon (Rate: ${rate}).`, "error");
+            return;
+        }
+
+        const vault = vaults.find(v => v.vaultId === vaultId);
+        vault.galleons += galleonsCredited;
+
+        logSQL(`BEGIN; SELECT rate FROM exchange_rates WHERE to_currency='${curr}' FOR UPDATE; SELECT * FROM vaults WHERE vault_id=${vaultId} FOR UPDATE; -> Credited +${galleonsCredited} Galleons (FLOOR(${muggleAmount}/${rate})); COMMIT;`, "lock");
+        refreshAll();
+    }
+
+    function renderStaff() {
+        document.getElementById("staff-body").innerHTML = staff.map(s => `
+            <tr>
+                <td>#${s.workId}</td>
+                <td><strong>${s.name}</strong></td>
+                <td>${s.occupation}</td>
+                <td>${s.breed}</td>
+                <td><code>ARRAY[${s.workDays.map(d => `'${d}'`).join(", ")}]</code></td>
+                <td><button class="action-btn danger-btn" onclick="fireStaff(${s.workId})">Fire</button></td>
+            </tr>
+        `).join("");
+    }
+
+    function updateShiftAction() {
+        const workId = parseInt(document.getElementById("shift-staff-select").value);
+        const raw = document.getElementById("shift-days-input").value;
+        const days = raw.split(",").map(d => d.trim()).filter(Boolean);
+        const member = staff.find(s => s.workId === workId);
+        if (!member || days.length === 0) return;
+
+        member.workDays = days;
+        logSQL(`BEGIN; SELECT * FROM staff FOR UPDATE; UPDATE staff SET work_days = string_to_array('${days.join(",")}', ',') WHERE work_id = ${workId}; COMMIT;`, "lock");
+        refreshAll();
+    }
+
+    function hireStaffAction() {
+        const name = document.getElementById("hire-name").value.trim();
+        const role = document.getElementById("hire-role").value;
+        if (!name) {
+            logSQL("ERROR: Staff name is required!", "error");
+            return;
+        }
+        const newId = staff.length ? Math.max(...staff.map(s => s.workId)) + 1 : 1;
+        staff.push({ workId: newId, name, occupation: role, breed: "GOBLIN", workDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] });
+        logSQL(`INSERT INTO staff (name, occupation, breed) VALUES ('${name}', '${role}', 'GOBLIN'); COMMIT;`, "lock");
+        document.getElementById("hire-name").value = "";
+        refreshAll();
+    }
+
+    function fireStaff(workId) {
+        staff = staff.filter(s => s.workId !== workId);
+        logSQL(`DELETE FROM staff WHERE work_id = ${workId}; COMMIT;`, "lock");
+        refreshAll();
+    }
+
+    // Initial boot
+    logSQL("Connected to Gringotts Core Ledger Simulator. All constraints and locks active.");
+    refreshAll();
+</script>
+</body>
+</html>
