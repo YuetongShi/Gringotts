@@ -78,3 +78,11 @@ Supports live currency conversion from Muggle currencies (**CAD**, **GBP**) into
 | `GET` | `/staff/hire` | Onboards a new staff member with a PostgreSQL `TEXT[]` shift array |
 | `GET` | `/staff/schedule` | Updates shifts atomically under pessimistic locking (`StaffLocker`) |
 | `GET` | `/staff/fire` | Removes a staff record by `work_id` |
+
+---
+
+## ⚠️ Disclaimer & Copyright Notice
+
+* **Personal & Educational Use Only:** This project (*Gringotts Wizarding Bank*) was created strictly for personal learning, backend architecture exploration, and portfolio demonstration purposes.
+* **Non-Commercial:** This application is completely non-profit. Commercial use, monetization, redistribution for profit, or any form of unauthorized commercial adaptation is strictly prohibited.
+* **No Official Affiliation:** *Harry Potter*, *Gringotts Wizarding Bank*, and all related character names, currencies (Galleons, Sickles, Knuts), and lore elements are trademarks and copyrights of **J.K. Rowling** and **Warner Bros. Entertainment Inc.** This is an unofficial fan-made project and is not affiliated with, endorsed by, sponsored by, or connected to Warner Bros. or J.K. Rowling in any way.
