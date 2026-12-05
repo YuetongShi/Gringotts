@@ -4,7 +4,8 @@ A backend-focused financial ledger and staff management system inspired by Gring
 
 Instead of building a standard CRUD app, this project focuses on solving **real-world core banking challenges**: floating-point precision loss, pessimistic concurrency locking, deadlock prevention, multi-currency FX exchange, and database-level data integrity.
 
-> 🌐 **Live Static Preview:** [View Interactive Demo (`index.html`)](https://yuetongshi.github.io/Gringotts/) *(Hosted via GitHub Pages with simulated ledger data)*  
+> > 🌐 **Live Interactive Business Logic Demo:** [Launch Gringotts Simulator](https://yuetongshi.github.io/Gringotts/)  
+> *(Note: Because GitHub Pages only hosts static files without a JVM, the web demo is **simulated in client-side JavaScript (`gringotts.js`)** to showcase the core banking rules. All native PostgreSQL queries, `@Transactional` boundaries, and pessimistic row locks (`SELECT ... FOR UPDATE`) live in the Java backend under `Vault/` and `staff/`, which were verified via REST API endpoints against a live Neon PostgreSQL database.)*
 > 📝 **Engineering Dev Log:** Check out [Developer's notes](./NOTES.md) for real debugging stories, SQL traps, and architectural trade-offs encountered while building this project.
 
 ---
