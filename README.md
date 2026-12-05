@@ -1,11 +1,11 @@
 # 🏦 Gringotts Wizarding Bank — Core Banking & Ledger System
 
-A backend-focused financial ledger and staff management system inspired by Gringotts Wizarding Bank, built with **Java 21, Spring Boot, MyBatis, and PostgreSQL (Neon)**. 
+A backend-focused financial ledger and staff management system inspired by Gringotts Wizarding Bank, built with **Java 21 and PostgreSQL (Neon)**. 
 
 Instead of building a standard CRUD app, this project focuses on solving **real-world core banking challenges**: floating-point precision loss, pessimistic concurrency locking, deadlock prevention, multi-currency FX exchange, and database-level data integrity.
 
 > 🌐 **Live Static Preview:** [View Interactive Demo (`index.html`)](https://yuetongshi.github.io/Gringotts/) *(Hosted via GitHub Pages with simulated ledger data)*  
-> 📝 **Engineering Dev Log:** Check out [`NOTES.md`](./NOTES.md) for real debugging stories, SQL traps, and architectural trade-offs encountered while building this project.
+> 📝 **Engineering Dev Log:** Check out [Developer's notes](./NOTES.md) for real debugging stories, SQL traps, and architectural trade-offs encountered while building this project.
 
 ---
 
