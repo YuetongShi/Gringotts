@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gringotts Wizarding Bank — Core Ledger Simulator</title>
+    <title>Gringotts Wizarding Bank — Interactive Business Logic Demo</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -12,7 +12,6 @@
             --parchment-dark: #e4d1a7;
             --ink-primary: #2b1d0e;
             --ink-muted: #5c4328;
-            --gold-bright: #d4af37;
             --crimson-seal: #7a1c1c;
             --emerald-goblin: #1e4d2b;
             --border-ink: #8c6d46;
@@ -38,9 +37,9 @@
             max-width: 1180px;
             margin: 0 auto;
             background-color: var(--parchment-bg);
-            background-image:
-                    radial-gradient(rgba(139, 105, 58, 0.12) 1px, transparent 0),
-                    linear-gradient(to bottom, rgba(255, 250, 235, 0.4), rgba(212, 187, 138, 0.35));
+            background-image: 
+                radial-gradient(rgba(139, 105, 58, 0.12) 1px, transparent 0),
+                linear-gradient(to bottom, rgba(255, 250, 235, 0.4), rgba(212, 187, 138, 0.35));
             background-size: 24px 24px, 100% 100%;
             border: 3px solid var(--border-ink);
             border-radius: 6px;
@@ -52,7 +51,7 @@
             text-align: center;
             border-bottom: 2px double var(--border-ink);
             padding-bottom: 20px;
-            margin-bottom: 28px;
+            margin-bottom: 20px;
         }
 
         .crest {
@@ -75,21 +74,34 @@
             margin-top: 4px;
         }
 
-        .badge-bar {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 14px;
+        .disclaimer-banner {
+            background: var(--parchment-dark);
+            border: 1.5px solid var(--border-ink);
+            border-left: 5px solid var(--crimson-seal);
+            padding: 12px 18px;
+            border-radius: 4px;
+            margin-bottom: 22px;
+            font-size: 0.96rem;
+            color: var(--ink-primary);
         }
 
-        .tech-badge {
-            background: var(--parchment-dark);
-            border: 1px solid var(--border-ink);
-            padding: 3px 12px;
-            border-radius: 20px;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.78rem;
+        .status-toast {
+            padding: 12px 18px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            border: 1.5px solid var(--emerald-goblin);
+            background: #e6f2ea;
+            color: #13381e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-toast.error {
+            border-color: var(--crimson-seal);
+            background: #fae6e6;
+            color: #5e1111;
         }
 
         .nav-tabs {
@@ -242,49 +254,6 @@
             font-size: 0.8rem;
         }
 
-        .audit-console {
-            margin-top: 24px;
-            background: #1e1812;
-            color: #e6d5b8;
-            border: 2px solid var(--border-ink);
-            border-radius: 5px;
-            padding: 16px;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.84rem;
-        }
-
-        .audit-console h3 {
-            font-family: 'Cinzel', serif;
-            color: var(--gold-bright);
-            font-size: 0.95rem;
-            margin-bottom: 10px;
-            border-bottom: 1px solid #4a3b2c;
-            padding-bottom: 6px;
-        }
-
-        #log-feed {
-            max-height: 190px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .log-entry {
-            padding: 6px 10px;
-            background: rgba(255, 255, 255, 0.04);
-            border-left: 3px solid var(--gold-bright);
-        }
-
-        .log-entry.lock {
-            border-left-color: #4ade80;
-        }
-
-        .log-entry.error {
-            border-left-color: #f87171;
-            color: #fca5a5;
-        }
-
         .pill {
             display: inline-block;
             padding: 2px 8px;
@@ -316,42 +285,43 @@
     <header>
         <div class="crest">🐉 ⚖️ 🪙</div>
         <h1>Gringotts Wizarding Bank</h1>
-        <p class="subtitle">"Fortius Quo Fidelius" — Interactive Core Banking &amp; Concurrency Simulator</p>
-        <div class="badge-bar">
-            <span class="tech-badge">Java 21 + Spring Boot 4</span>
-            <span class="tech-badge">PostgreSQL (Neon)</span>
-            <span class="tech-badge">BIGINT Coin Ledger</span>
-            <span class="tech-badge">SELECT ... FOR UPDATE</span>
-            <span class="tech-badge">TEXT[] Shift Arrays</span>
-        </div>
+        <p class="subtitle">"Fortius Quo Fidelius" — Core Banking Business Logic Preview</p>
     </header>
+
+    <div class="disclaimer-banner">
+        <strong>ℹ️ Architecture Note:</strong> Because GitHub Pages only hosts static files without a JVM, this interactive preview is <strong>simulated in client-side JavaScript</strong> to demonstrate the core banking rules (currency conversion, multi-vault aggregation, floor rounding, and validation). The real <strong>Java 21 + Spring Boot + PostgreSQL (Neon)</strong> backend with native SQL and pessimistic locks (<code>SELECT ... FOR UPDATE</code>) is tested via REST API endpoints in the repository source code.
+    </div>
+
+    <div id="status-banner" class="status-toast">
+        <span>✅ Ready — Select any tab below to test Gringotts banking and staff operations.</span>
+    </div>
 
     <div class="nav-tabs">
         <button class="tab-btn active" onclick="switchTab('leaderboard-tab', this)">🏆 Wealth Leaderboard</button>
         <button class="tab-btn" onclick="switchTab('vaults-tab', this)">🔐 Multi-Vault &amp; Open Account</button>
         <button class="tab-btn" onclick="switchTab('tx-tab', this)">💸 Transfer &amp; Muggle FX</button>
-        <button class="tab-btn" onclick="switchTab('staff-tab', this)">👺 Goblin HR &amp; Shift Locks</button>
+        <button class="tab-btn" onclick="switchTab('staff-tab', this)">👺 Goblin HR &amp; Schedules</button>
     </div>
 
     <!-- TAB 1: WEALTH LEADERBOARD -->
     <section id="leaderboard-tab" class="tab-section active">
         <div class="card">
-            <h2>🏆 Wizarding Wealth Leaderboard (Window Function RANK())</h2>
+            <h2>🏆 Wizarding Wealth Leaderboard</h2>
             <p style="font-size: 0.95rem; color: var(--ink-muted); margin-bottom: 10px;">
-                Aggregates all vaults per wizard using <code>LEFT JOIN</code> and converts balances into base Galleons (<code>1 Galleon = 17 Sickles = 493 Knuts</code>).
+                Aggregates all vaults per wizard and converts balances into Galleons (<code>1 Galleon = 17 Sickles = 493 Knuts</code>).
             </p>
             <table>
                 <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Wizard Name</th>
-                    <th>House</th>
-                    <th>Vaults Owned</th>
-                    <th>Galleons</th>
-                    <th>Sickles</th>
-                    <th>Knuts</th>
-                    <th>Total Net Worth (G)</th>
-                </tr>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Wizard Name</th>
+                        <th>House</th>
+                        <th>Vaults Owned</th>
+                        <th>Galleons</th>
+                        <th>Sickles</th>
+                        <th>Knuts</th>
+                        <th>Total Net Worth (G)</th>
+                    </tr>
                 </thead>
                 <tbody id="leaderboard-body"></tbody>
             </table>
@@ -370,13 +340,13 @@
                 <div id="wizard-total-summary" class="summary-box"></div>
                 <table>
                     <thead>
-                    <tr>
-                        <th>Vault #</th>
-                        <th>Security</th>
-                        <th>Galleons</th>
-                        <th>Sickles</th>
-                        <th>Knuts</th>
-                    </tr>
+                        <tr>
+                            <th>Vault #</th>
+                            <th>Security</th>
+                            <th>Galleons</th>
+                            <th>Sickles</th>
+                            <th>Knuts</th>
+                        </tr>
                     </thead>
                     <tbody id="wizard-vaults-body"></tbody>
                 </table>
@@ -398,7 +368,7 @@
                 <div id="new-wizard-group" style="display:none;">
                     <div class="inline-inputs form-group">
                         <div>
-                            <label>Wizard Full Name (VARCHAR 300)</label>
+                            <label>Wizard Full Name (Max 300 chars)</label>
                             <input type="text" id="new-wizard-name" placeholder="e.g. Luna Lovegood">
                         </div>
                         <div>
@@ -429,7 +399,7 @@
                     <label>Initial Deposit (Galleons)</label>
                     <input type="number" id="new-vault-galleons" value="1000" min="0">
                 </div>
-                <button class="action-btn" onclick="openVaultAction()">Execute Atomic Account Opening</button>
+                <button class="action-btn" onclick="openVaultAction()">Open Vault Account</button>
             </div>
         </div>
     </section>
@@ -438,7 +408,7 @@
     <section id="tx-tab" class="tab-section">
         <div class="grid-2">
             <div class="card">
-                <h2>💸 Deadlock-Free Vault Transfer</h2>
+                <h2>💸 Vault-to-Vault Transfer</h2>
                 <div class="inline-inputs form-group">
                     <div>
                         <label>From Vault #</label>
@@ -459,15 +429,15 @@
                         </select>
                     </div>
                     <div>
-                        <label>Amount (Integer)</label>
+                        <label>Amount (Whole Coins)</label>
                         <input type="number" id="tx-amount" value="500" min="1">
                     </div>
                 </div>
-                <button class="action-btn" onclick="executeTransfer()">Lock Ascending IDs &amp; Transfer</button>
+                <button class="action-btn" onclick="executeTransfer()">Transfer Funds</button>
             </div>
 
             <div class="card">
-                <h2>💱 Muggle FX Desk (Dual-Lock Rate + Vault)</h2>
+                <h2>💱 Muggle FX Currency Exchange</h2>
                 <div class="form-group">
                     <label>Target Vault #</label>
                     <select id="fx-vault"></select>
@@ -486,35 +456,35 @@
                     </div>
                 </div>
                 <p style="font-size: 0.88rem; color: var(--ink-muted); margin-bottom: 8px;">
-                    * Applies <code>RoundingMode.FLOOR</code> (Goblin rule: fractional Galleons are kept by the bank).
+                    * Uses floor rounding (<code>Math.floor</code> / <code>RoundingMode.FLOOR</code>): fractional Galleons remain with Gringotts.
                 </p>
-                <button class="action-btn" onclick="executeFX()">Lock Rate &amp; Vault -&gt; Exchange</button>
+                <button class="action-btn" onclick="executeFX()">Convert &amp; Deposit Galleons</button>
             </div>
         </div>
     </section>
 
-    <!-- TAB 4: GOBLIN HR & SHIFT LOCKS -->
+    <!-- TAB 4: GOBLIN HR & SCHEDULES -->
     <section id="staff-tab" class="tab-section">
         <div class="grid-2">
             <div class="card">
-                <h2>👺 Active Staff Roster (PostgreSQL <code>TEXT[]</code>)</h2>
+                <h2>👺 Active Staff Roster</h2>
                 <table>
                     <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Role</th>
-                        <th>Breed</th>
-                        <th>Work Days</th>
-                        <th>Action</th>
-                    </tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Breed</th>
+                            <th>Work Days</th>
+                            <th>Action</th>
+                        </tr>
                     </thead>
                     <tbody id="staff-body"></tbody>
                 </table>
             </div>
 
             <div class="card">
-                <h2>🔒 Atomic Shift Update (<code>StaffLocker</code>)</h2>
+                <h2>📅 Update Employee Shift Schedule</h2>
                 <div class="form-group">
                     <label>Select Staff Member</label>
                     <select id="shift-staff-select"></select>
@@ -523,7 +493,7 @@
                     <label>New Weekly Schedule (Comma-Separated)</label>
                     <input type="text" id="shift-days-input" value="Monday,Wednesday,Friday,Sunday">
                 </div>
-                <button class="action-btn" onclick="updateShiftAction()">Lock Roster &amp; Update Shifts</button>
+                <button class="action-btn" onclick="updateShiftAction()">Save New Schedule</button>
 
                 <hr style="margin: 18px 0; border: 0; border-top: 1px dashed var(--border-ink);">
 
@@ -534,7 +504,7 @@
                         <input type="text" id="hire-name" placeholder="e.g. Fleur Delacour">
                     </div>
                     <div>
-                        <label>Role (CHECK Constraint)</label>
+                        <label>Role</label>
                         <select id="hire-role">
                             <option value="CLERK">CLERK</option>
                             <option value="CURSE_BREAKER">CURSE_BREAKER</option>
@@ -547,12 +517,6 @@
             </div>
         </div>
     </section>
-
-    <!-- LIVE SQL & CONCURRENCY AUDIT CONSOLE -->
-    <div class="audit-console">
-        <h3>📜 Live PostgreSQL Transaction &amp; Pessimistic Lock Audit Log</h3>
-        <div id="log-feed"></div>
-    </div>
 </div>
 
 <script src="gringotts.js"></script>
