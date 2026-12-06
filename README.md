@@ -61,6 +61,8 @@ Supports live currency conversion from Muggle currencies (**CAD**, **GBP**) into
 
 ## 🚀 REST API Endpoints
 
+> 💡 **Developer Note:** While strict REST conventions separate state-changing actions into `POST`, `PUT`, and `DELETE`, all endpoints below intentionally use `@GetMapping` (`GET`) so every operation can be tested directly from a standard browser address bar without external API clients like Postman or cURL.
+
 ### 💰 Vault & Core Banking (`/vault`)
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
