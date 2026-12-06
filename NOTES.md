@@ -43,3 +43,11 @@ At first, having similar method names (like `transfer` or `changeSchedule`) acro
 * **`Controller` (The Front-Desk Teller 🤵‍♂️):** Receives incoming HTTP requests from wizards, unpacks the URL parameters, and delegates the work. It never touches vault keys or SQL directly.
 * **`Locker` (The Mine-Cart Security Chief 🛒🔑):** Annotated with `@Transactional`, this layer is the brain of the operation. A single SQL statement inside `Commands` auto-commits and releases its lock the microsecond it finishes. `Locker` drives the mine cart down to the vaults, locks the doors (`SELECT ... FOR UPDATE`), holds those locks across multiple steps (checking balances, doing floor-rounded math), and only releases the locks when the entire method exits (`COMMIT` or `ROLLBACK`).
 * **`Commands` (The Ledger Clerk 📊✍️):** A pure SQL translator (MyBatis Mapper). It knows nothing about business rules or lock lifecycles—it simply executes the exact database queries requested by `Locker` and updates the master ledger tables.
+
+## 📦 How `VaultDTO` & Lombok `@Data` Work Together
+
+Instead of creating separate classes for every single query shape, `VaultDTO` (Data Transfer Object) acts as a multi-purpose parchment envelope moving data between Java and PostgreSQL:
+
+* **Capturing Auto-Generated Keys on Insert:** When registering a new wizard (`insertWizard`), we pass a `VaultDTO` containing just the name and house. Using `@Options(useGeneratedKeys = true, keyProperty = "wizardId")`, MyBatis automatically stamps the database-generated `wizard_id` back onto that exact object so `VaultLocker` can immediately link a new vault to the owner.
+* **Carrying Multi-Table Query Results:** For single-vault lookups, portfolio summaries, and the `RANK()` wealth leaderboard, MyBatis maps joined SQL columns directly into `VaultDTO` fields to serialize cleanly into JSON.
+* **Zero Boilerplate (`@Data`):** Thanks to Lombok's `@Data` annotation, all getters, setters, and `toString()` methods are generated silently at compile time—keeping the source file clean without writing repetitive boilerplate code.
