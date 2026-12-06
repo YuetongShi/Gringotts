@@ -35,3 +35,11 @@ It was a good hands-on reminder of **data persistence**: unlike Python variables
 When converting Muggle money (like `CAD` or `GBP`) into Galleons, locking only the user's vault isn't enough. If a goblin admin updates the exchange rate in `exchange_rates` at the exact millisecond a wizard is exchanging money, the transaction could use a stale rate or cause inconsistent accounting.
 
 To fix this, `exchangeMuggleToGalleon` locks **both** the specific `exchange_rates` row (`SELECT ... FOR UPDATE`) and the target `vaults` row inside the same `@Transactional` block. This guarantees the exchange rate stays frozen until the Galleons are safely credited to the vault.
+
+## 🛒 Why Split the Code into `Controller`, `Locker`, and `Commands`?
+
+At first, having similar method names (like `transfer` or `changeSchedule`) across three different files felt redundant. However, each layer has a completely distinct job and transaction lifespan—best understood as a classic three-tier Gringotts workflow:
+
+* **`Controller` (The Front-Desk Teller 🤵‍♂️):** Receives incoming HTTP requests from wizards, unpacks the URL parameters, and delegates the work. It never touches vault keys or SQL directly.
+* **`Locker` (The Mine-Cart Security Chief 🛒🔑):** Annotated with `@Transactional`, this layer is the brain of the operation. A single SQL statement inside `Commands` auto-commits and releases its lock the microsecond it finishes. `Locker` drives the mine cart down to the vaults, locks the doors (`SELECT ... FOR UPDATE`), holds those locks across multiple steps (checking balances, doing floor-rounded math), and only releases the locks when the entire method exits (`COMMIT` or `ROLLBACK`).
+* **`Commands` (The Ledger Clerk 📊✍️):** A pure SQL translator (MyBatis Mapper). It knows nothing about business rules or lock lifecycles—it simply executes the exact database queries requested by `Locker` and updates the master ledger tables.
