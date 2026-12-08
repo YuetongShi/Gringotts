@@ -237,16 +237,25 @@ function updateShiftAction() {
 
 function hireStaffAction() {
     const name = document.getElementById("hire-name").value.trim();
+    const breed = document.getElementById("hire-breed").value;
     const role = document.getElementById("hire-role").value;
+    const rawDays = document.getElementById("hire-days").value;
+    const workDays = rawDays.split(",").map(d => d.trim()).filter(Boolean);
+
     if (!name) {
         showStatus("Please enter a name for the new hire.", true);
         return;
     }
+    if (workDays.length === 0) {
+        showStatus("Please enter at least one initial workday.", true);
+        return;
+    }
+
     const newId = staff.length ? Math.max(...staff.map(s => s.workId)) + 1 : 1;
-    staff.push({ workId: newId, name, occupation: role, breed: "GOBLIN", workDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] });
+    staff.push({ workId: newId, name, occupation: role, breed, workDays });
     document.getElementById("hire-name").value = "";
     refreshAll();
-    showStatus(`Hired ${name} as ${role} (Default Monday–Friday schedule).`);
+    showStatus(`Hired ${name} (${breed} — ${role}) with schedule: ${workDays.join(", ")}.`);
 }
 
 function fireStaff(workId) {
