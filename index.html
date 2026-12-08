@@ -497,20 +497,34 @@
 
                 <hr style="margin: 18px 0; border: 0; border-top: 1px dashed var(--border-ink);">
 
-                <h2>➕ Hire New Staff</h2>
+                                <h2>➕ Hire New Staff</h2>
                 <div class="inline-inputs form-group">
                     <div>
                         <label>Name</label>
                         <input type="text" id="hire-name" placeholder="e.g. Fleur Delacour">
                     </div>
                     <div>
-                        <label>Role</label>
+                        <label>Breed (CHECK Constraint)</label>
+                        <select id="hire-breed">
+                            <option value="GOBLIN">GOBLIN</option>
+                            <option value="HUMAN">HUMAN</option>
+                            <option value="DRAGON">DRAGON 🐉</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="inline-inputs form-group">
+                    <div>
+                        <label>Role (CHECK Constraint)</label>
                         <select id="hire-role">
                             <option value="CLERK">CLERK</option>
                             <option value="CURSE_BREAKER">CURSE_BREAKER</option>
                             <option value="GUARD">GUARD</option>
                             <option value="JANITOR">JANITOR</option>
                         </select>
+                    </div>
+                    <div>
+                        <label>Initial Work Days</label>
+                        <input type="text" id="hire-days" value="Monday,Wednesday,Friday">
                     </div>
                 </div>
                 <button class="action-btn" onclick="hireStaffAction()">Onboard Employee</button>
