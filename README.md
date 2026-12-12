@@ -41,7 +41,7 @@ Gringotts/
 ## 🔥 Core Engineering Highlights (Beyond Basic CRUD)
 
 ### 1. Zero Floating-Point Errors (`BIGINT` Discrete Coin Accounting)
-Real-world payment systems avoid `FLOAT` or `DOUBLE` because binary decimals (e.g., `0.1 + 0.2`) introduce rounding drift. Gringotts stores `galleons`, `sickles`, and `knuts` as separate, discrete `BIGINT` integer counts—treating each coin tier as an indivisible physical unit—and applies the canonical `1 Galleon = 17 Sickles = 493 Knuts` conversion only when computing portfolio net worth and wealth rankings.
+Real-world payment systems avoid `FLOAT` or `DOUBLE` because binary decimals (e.g., `0.1 + 0.2`) introduce rounding drift， and to aviod errors caused by base 2 calculation under float or double. Gringotts stores `galleons`, `sickles`, and `knuts` as separate, discrete `BIGINT` integer counts—treating each coin tier as an indivisible physical unit—and applies the canonical `1 Galleon = 17 Sickles = 493 Knuts` conversion only when computing portfolio net worth and wealth rankings.
 
 ### 2. Deadlock-Free Peer-to-Peer Transfers
 When transferring funds between two vaults concurrently, locking vaults in arbitrary order can cause circular deadlocks. `VaultLocker` enforces **strict ascending lock ordering** (`Math.min(fromId, toId)` locked before `Math.max(fromId, toId)`) using PostgreSQL `SELECT ... FOR UPDATE` inside a `@Transactional` boundary.
